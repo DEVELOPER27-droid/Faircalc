@@ -1,846 +1,106 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Limbo Gambling Calculator</title>
-        <meta
-            name="description"
-            content="A comprehensive Limbo gambling calculator - analyze win probability, expected value, risk of ruin, and more."
-        />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-            crossorigin="anonymous"
-        />
-        <script
-            src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
-            defer
-        ></script>
-        <link rel="stylesheet" href="styles.css" />
-    </head>
-    <body>
-        <header>
-            <div class="container">
-                <h1>
-                    <i class="fa-solid fa-dice"></i>Limbo Gambling Calculator
-                </h1>
-                <p>
-                    Analyze probabilities, expected value, risk of ruin and
-                    strategy for multiplier-based games
-                </p>
-            </div>
-        </header>
-        <main class="container">
-            <section class="card card-glow" id="input-section">
-                <div class="section-header">
-                    <i class="fa-solid fa-sliders"></i>
-                    <h2>Parameters</h2>
-                    <span>Live calculation on every change</span>
-                </div>
-                <div class="input-grid">
-                    <div class="input-group">
-                        <label
-                            ><i class="fa-solid fa-wallet"></i> Balance
-                            ($)</label
-                        >
-                        <div class="input-wrapper has-prefix">
-                            <span class="prefix">$</span>
-                            <input
-                                type="number"
-                                id="balance"
-                                value="1000"
-                                min="1"
-                                step="1"
-                            />
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label
-                            ><i class="fa-solid fa-coins"></i> Bet Amount
-                            ($)</label
-                        >
-                        <div class="input-wrapper has-prefix">
-                            <span class="prefix">$</span>
-                            <input
-                                type="number"
-                                id="bet"
-                                value="10"
-                                min="0.01"
-                                step="0.5"
-                            />
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label
-                            ><i class="fa-solid fa-arrow-up-wide-short"></i>
-                            Payout Multiplier (x)</label
-                        >
-                        <div class="input-wrapper has-suffix">
-                            <input
-                                type="number"
-                                id="multiplier"
-                                value="2.00"
-                                min="1.01"
-                                step="0.01"
-                            />
-                            <span class="suffix">x</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label
-                            ><i class="fa-solid fa-percentage"></i> House Edge
-                            (%)</label
-                        >
-                        <div class="input-wrapper has-suffix">
-                            <input
-                                type="number"
-                                id="houseEdge"
-                                value="1.00"
-                                min="0"
-                                step="0.01"
-                            />
-                            <span class="suffix">%</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label
-                            ><i class="fa-solid fa-repeat"></i> Number of
-                            Bets</label
-                        >
-                        <div class="input-wrapper">
-                            <input
-                                type="number"
-                                id="numBets"
-                                value="100"
-                                min="1"
-                                step="1"
-                            />
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section class="mt-32">
-                <div class="section-header">
-                    <i class="fa-solid fa-chart-pie"></i>
-                    <h2>Core Calculations</h2>
-                    <span>Real-time results</span>
-                </div>
-                <div class="stats-grid" id="statsGrid"></div>
-            </section>
-            <section class="mt-32">
-                <div class="section-header">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <h2>Visualizations</h2>
-                    <span>Interactive charts</span>
-                </div>
-                <div class="chart-grid">
-                    <div class="chart-card">
-                        <h3>
-                            <i class="fa-solid fa-bullseye"></i> Win Probability
-                            vs Multiplier
-                        </h3>
-                        <div class="chart-container">
-                            <canvas id="chartWinProb"></canvas>
-                        </div>
-                    </div>
-                    <div class="chart-card">
-                        <h3>
-                            <i class="fa-solid fa-skull"></i> Risk of Ruin Curve
-                        </h3>
-                        <div class="chart-container">
-                            <canvas id="chartRiskOfRuin"></canvas>
-                        </div>
-                    </div>
-                    <div class="chart-card">
-                        <h3>
-                            <i class="fa-solid fa-wave-square"></i> Balance
-                            Simulation (Monte Carlo)
-                        </h3>
-                        <div class="chart-container">
-                            <canvas id="chartSimulation"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section class="mt-32">
-                <div class="section-header">
-                    <i class="fa-solid fa-chess"></i>
-                    <h2>Strategy and Analysis</h2>
-                    <span>Advanced metrics</span>
-                </div>
-                <div class="strategy-grid">
-                    <div class="card" id="martingale-card">
-                        <div
-                            style="
-                                display: flex;
-                                align-items: center;
-                                gap: 10px;
-                                margin-bottom: 14px;
-                            "
-                        >
-                            <i
-                                class="fa-solid fa-arrow-trend-up"
-                                style="color: var(--accent); font-size: 1.1rem"
-                            ></i>
-                            <h3 style="font-size: 1rem; font-weight: 600">
-                                Martingale Recovery
-                            </h3>
-                        </div>
-                        <div class="martingale-controls">
-                            <label for="martingaleLosses">Recover from</label>
-                            <input
-                                type="number"
-                                id="martingaleLosses"
-                                value="2"
-                                min="1"
-                                max="10"
-                                step="1"
-                            />
-                            <label style="color: var(--text-muted)"
-                                >consecutive losses (planning)</label
-                            >
-                        </div>
-                        <div class="martingale-summary" id="martingaleSummary">
-                            <div>
-                                <span class="ms-label">Required Bet</span
-                                ><span
-                                    class="ms-value text-accent"
-                                    id="martingaleBet"
-                                    >-</span
-                                >
-                            </div>
-                            <div>
-                                <span class="ms-label">Total Loss So Far</span
-                                ><span
-                                    class="ms-value text-red"
-                                    id="martingaleTotalLoss"
-                                    >-</span
-                                >
-                            </div>
-                            <div>
-                                <span class="ms-label">Recovery Profit</span
-                                ><span
-                                    class="ms-value text-green"
-                                    id="martingaleProfit"
-                                    >-</span
-                                >
-                            </div>
-                            <div>
-                                <span class="ms-label">Feasible?</span
-                                ><span class="ms-value" id="martingaleFeasible"
-                                    >-</span
-                                >
-                            </div>
-                        </div>
-                        <table class="martingale-table">
-                            <thead>
-                                <tr>
-                                    <th># Loss</th>
-                                    <th>Bet Amount</th>
-                                    <th>Cumulative Loss</th>
-                                    <th>Net on Win</th>
-                                </tr>
-                            </thead>
-                            <tbody id="martingaleTableBody"></tbody>
-                        </table>
-                        <div
-                            style="
-                                margin-top: 18px;
-                                padding-top: 16px;
-                                border-top: 1px solid var(--glass-border);
-                            "
-                        >
-                            <div
-                                style="
-                                    display: flex;
-                                    align-items: center;
-                                    gap: 10px;
-                                    margin-bottom: 10px;
-                                "
-                            >
-                                <i
-                                    class="fa-solid fa-play"
-                                    style="
-                                        color: var(--accent);
-                                        font-size: 0.9rem;
-                                    "
-                                ></i>
-                                <span
-                                    style="
-                                        font-size: 0.85rem;
-                                        font-weight: 600;
-                                        color: var(--text-secondary);
-                                        text-transform: uppercase;
-                                        letter-spacing: 0.04em;
-                                    "
-                                    >Live Progression Tracker</span
-                                >
-                            </div>
-                            <div
-                                style="
-                                    display: flex;
-                                    align-items: center;
-                                    gap: 10px;
-                                    flex-wrap: wrap;
-                                    margin-bottom: 10px;
-                                "
-                            >
-                                <button
-                                    id="martingaleRecordLoss"
-                                    class="btn-record-loss"
-                                >
-                                    <i class="fa-solid fa-circle-xmark"></i>
-                                    Record Loss
-                                </button>
-                                <button
-                                    id="martingaleRecordWin"
-                                    class="btn-record-win"
-                                >
-                                    <i class="fa-solid fa-check"></i> Record Win
-                                </button>
-                                <button
-                                    id="martingaleResetStreak"
-                                    class="btn-reset-streak"
-                                >
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                    Reset
-                                </button>
-                            </div>
-                            <div
-                                style="
-                                    display: grid;
-                                    grid-template-columns: repeat(
-                                        auto-fit,
-                                        minmax(130px, 1fr)
-                                    );
-                                    gap: 10px;
-                                "
-                            >
-                                <div
-                                    style="
-                                        background: rgba(0, 0, 0, 0.3);
-                                        border-radius: var(--radius-sm);
-                                        padding: 12px 14px;
-                                        border: 1px solid var(--glass-border);
-                                    "
-                                >
-                                    <span
-                                        style="
-                                            font-size: 0.65rem;
-                                            text-transform: uppercase;
-                                            letter-spacing: 0.04em;
-                                            color: var(--text-muted);
-                                            font-weight: 600;
-                                        "
-                                        >Current Streak</span
-                                    >
-                                    <div
-                                        style="
-                                            font-size: 1.3rem;
-                                            font-weight: 700;
-                                            color: var(--red);
-                                        "
-                                        id="martingaleStreakCount"
-                                    >
-                                        0
-                                    </div>
-                                </div>
-                                <div
-                                    style="
-                                        background: rgba(0, 0, 0, 0.3);
-                                        border-radius: var(--radius-sm);
-                                        padding: 12px 14px;
-                                        border: 1px solid var(--glass-border);
-                                    "
-                                >
-                                    <span
-                                        style="
-                                            font-size: 0.65rem;
-                                            text-transform: uppercase;
-                                            letter-spacing: 0.04em;
-                                            color: var(--text-muted);
-                                            font-weight: 600;
-                                        "
-                                        >Next Bet</span
-                                    >
-                                    <div
-                                        style="
-                                            font-size: 1.3rem;
-                                            font-weight: 700;
-                                            color: var(--accent);
-                                        "
-                                        id="martingaleNextBet"
-                                    >
-                                        $10.00
-                                    </div>
-                                </div>
-                                <div
-                                    style="
-                                        background: rgba(0, 0, 0, 0.3);
-                                        border-radius: var(--radius-sm);
-                                        padding: 12px 14px;
-                                        border: 1px solid var(--glass-border);
-                                    "
-                                >
-                                    <span
-                                        style="
-                                            font-size: 0.65rem;
-                                            text-transform: uppercase;
-                                            letter-spacing: 0.04em;
-                                            color: var(--text-muted);
-                                            font-weight: 600;
-                                        "
-                                        >Total Wagered</span
-                                    >
-                                    <div
-                                        style="
-                                            font-size: 1.3rem;
-                                            font-weight: 700;
-                                            color: var(--text-primary);
-                                        "
-                                        id="martingaleTotalWagered"
-                                    >
-                                        $0.00
-                                    </div>
-                                </div>
-                                <div
-                                    style="
-                                        background: rgba(0, 0, 0, 0.3);
-                                        border-radius: var(--radius-sm);
-                                        padding: 12px 14px;
-                                        border: 1px solid var(--glass-border);
-                                    "
-                                >
-                                    <span
-                                        style="
-                                            font-size: 0.65rem;
-                                            text-transform: uppercase;
-                                            letter-spacing: 0.04em;
-                                            color: var(--text-muted);
-                                            font-weight: 600;
-                                        "
-                                        >Net on Win</span
-                                    >
-                                    <div
-                                        style="
-                                            font-size: 1.3rem;
-                                            font-weight: 700;
-                                            color: var(--green);
-                                        "
-                                        id="martingaleNetOnWinNext"
-                                    >
-                                        $0.00
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card" id="growth-card">
-                        <div
-                            style="
-                                display: flex;
-                                align-items: center;
-                                gap: 10px;
-                                margin-bottom: 14px;
-                            "
-                        >
-                            <i
-                                class="fa-solid fa-chart-bar"
-                                style="color: var(--accent); font-size: 1.1rem"
-                            ></i>
-                            <h3 style="font-size: 1rem; font-weight: 600">
-                                Expected Growth Simulation
-                            </h3>
-                        </div>
-                        <p
-                            style="
-                                color: var(--text-secondary);
-                                font-size: 0.85rem;
-                                margin-bottom: 10px;
-                            "
-                        >
-                            Projected outcomes after
-                            <span
-                                id="growthBetCount"
-                                style="color: var(--accent); font-weight: 600"
-                                >100</span
-                            >
-                            bets
-                        </p>
-                        <div class="growth-result" id="growthResult">
-                            <div class="growth-item">
-                                <span class="growth-label"
-                                    >Expected Balance</span
-                                ><span
-                                    class="growth-value text-accent"
-                                    id="growthBalance"
-                                    >-</span
-                                >
-                            </div>
-                            <div class="growth-item">
-                                <span class="growth-label"
-                                    >Probability Profitable</span
-                                ><span
-                                    class="growth-value"
-                                    id="growthProfitable"
-                                    >-</span
-                                >
-                            </div>
-                            <div class="growth-item">
-                                <span class="growth-label"
-                                    >Most Likely Outcome</span
-                                ><span class="growth-value" id="growthOutcome"
-                                    >-</span
-                                >
-                            </div>
-                            <div class="growth-item">
-                                <span class="growth-label"
-                                    >Standard Deviation</span
-                                ><span
-                                    class="growth-value text-secondary"
-                                    id="growthStdDev"
-                                    >-</span
-                                >
-                            </div>
-                        </div>
-                        <div
-                            style="
-                                margin-top: 14px;
-                                padding: 12px 14px;
-                                background: rgba(0, 0, 0, 0.3);
-                                border-radius: 8px;
-                                border: 1px solid var(--glass-border);
-                            "
-                        >
-                            <p
-                                style="
-                                    color: var(--text-muted);
-                                    font-size: 0.8rem;
-                                    margin-bottom: 4px;
-                                "
-                            >
-                                After <span id="growthSubN">100</span> bets,
-                                your EV is
-                                <span id="growthSubEV" style="color: var(--red)"
-                                    >-</span
-                                >.
-                            </p>
-                            <p
-                                style="
-                                    color: var(--text-muted);
-                                    font-size: 0.8rem;
-                                "
-                            >
-                                About 68% of outcomes fall within +/- 1 sigma
-                                (<span id="growthSubSigma">-</span>).
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section class="mt-32">
-                <div class="section-header">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <h2>How It Works</h2>
-                    <span>The math explained</span>
-                </div>
-                <div class="accordion" id="accordion">
-                    <div class="accordion-item open">
-                        <div
-                            class="accordion-header"
-                            onclick="toggleAccordion(this)"
-                        >
-                            <h3>
-                                <i class="fa-solid fa-question-circle"></i> What
-                                Is Limbo?
-                            </h3>
-                            <i
-                                class="fa-solid fa-chevron-down accordion-icon"
-                            ></i>
-                        </div>
-                        <div class="accordion-body">
-                            <p>
-                                Limbo is a casino game where you set a target
-                                payout multiplier (e.g. 2x, 10x, 50x) and the
-                                game generates a random number. If that number
-                                is below a threshold determined by your
-                                multiplier and the house edge, you win --
-                                otherwise, you lose your bet.
-                            </p>
-                            <p>
-                                The higher the multiplier you choose, the lower
-                                your probability of winning, but the larger the
-                                payout if you do win. It is a direct trade-off
-                                between risk and reward.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <div
-                            class="accordion-header"
-                            onclick="toggleAccordion(this)"
-                        >
-                            <h3>
-                                <i class="fa-solid fa-calculator"></i> Win
-                                Probability and Multiplier
-                            </h3>
-                            <i
-                                class="fa-solid fa-chevron-down accordion-icon"
-                            ></i>
-                        </div>
-                        <div class="accordion-body">
-                            <p>
-                                In a fair game (0% house edge), the win
-                                probability for a multiplier m is simply:
-                            </p>
-                            <div class="math-block">P(win) = 1 / m</div>
-                            <p>
-                                For example, at 2x you would have a 50% chance.
-                                With a house edge h, the casino takes a cut,
-                                reducing your odds:
-                            </p>
-                            <div class="math-block">
-                                P(win) = (1 - h/100) / m
-                            </div>
-                            <p>
-                                So at 2x with a 1% house edge, your true win
-                                probability is (1 - 0.01) / 2 = 49.5% -- not
-                                50%. The house edge compounds further at higher
-                                multipliers.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <div
-                            class="accordion-header"
-                            onclick="toggleAccordion(this)"
-                        >
-                            <h3>
-                                <i class="fa-solid fa-scale-balanced"></i> House
-                                Edge Explained
-                            </h3>
-                            <i
-                                class="fa-solid fa-chevron-down accordion-icon"
-                            ></i>
-                        </div>
-                        <div class="accordion-body">
-                            <p>
-                                The house edge is the mathematical advantage the
-                                casino has over you on every bet. It is the
-                                percentage of each wager the casino expects to
-                                keep on average over the long run.
-                            </p>
-                            <p>
-                                In the limbo model, a 1% house edge means your
-                                expected return is 99% of your bet:
-                            </p>
-                            <div class="math-block">
-                                EV per bet = -bet x (house edge / 100)
-                            </div>
-                            <p>
-                                At $10 per bet with 1% house edge, your expected
-                                loss per bet is just $0.10. But over thousands
-                                of bets, this adds up -- the house edge grinds
-                                your bankroll down steadily.
-                            </p>
-                            <p>
-                                This is why no betting system or strategy can
-                                overcome a negative expectation game in the long
-                                run.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <div
-                            class="accordion-header"
-                            onclick="toggleAccordion(this)"
-                        >
-                            <h3>
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                                Risk of Ruin
-                            </h3>
-                            <i
-                                class="fa-solid fa-chevron-down accordion-icon"
-                            ></i>
-                        </div>
-                        <div class="accordion-body">
-                            <p>
-                                Risk of ruin measures the probability that you
-                                will lose your entire bankroll before you stop
-                                playing. It is one of the most important
-                                concepts in gambling mathematics.
-                            </p>
-                            <p>
-                                If you have a balance of $1,000 and bet $10 each
-                                round, you need k = 100 consecutive losses to
-                                bust. The probability of this happening in a
-                                single attempt is:
-                            </p>
-                            <div class="math-block">
-                                P(instant bust) = (loss probability)^k
-                            </div>
-                            <p>
-                                Even if this seems small, the risk grows the
-                                more bets you place. After N bets, the
-                                cumulative probability of experiencing a run of
-                                k consecutive losses somewhere within those N
-                                bets is captured by the Risk of Ruin Curve. The
-                                longer you play, the more likely you are to
-                                eventually hit a devastating losing streak.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <div
-                            class="accordion-header"
-                            onclick="toggleAccordion(this)"
-                        >
-                            <h3>
-                                <i class="fa-solid fa-brain"></i> Kelly
-                                Criterion
-                            </h3>
-                            <i
-                                class="fa-solid fa-chevron-down accordion-icon"
-                            ></i>
-                        </div>
-                        <div class="accordion-body">
-                            <p>
-                                The Kelly criterion is a mathematical formula
-                                that determines the optimal fraction of your
-                                bankroll to bet on a positive-expectation wager
-                                for maximizing long-term growth.
-                            </p>
-                            <p>
-                                For a bet with win probability p and payout
-                                multiplier m:
-                            </p>
-                            <div class="math-block">
-                                f* = (p x m - 1) / (m - 1)
-                            </div>
-                            <p>
-                                In any casino game with a built-in house edge,
-                                your expected value is negative, so the Kelly
-                                fraction is negative -- meaning the
-                                mathematically optimal bet is $0. The Kelly
-                                criterion simply confirms what the math already
-                                tells us: you cannot systematically profit from
-                                negative-expectation games.
-                            </p>
-                            <p>
-                                Kelly is most useful for positive-expectation
-                                scenarios (sports betting with better odds,
-                                poker, or investment decisions). In a casino
-                                limbo game, it serves as a cautionary tool.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <div
-                            class="accordion-header"
-                            onclick="toggleAccordion(this)"
-                        >
-                            <h3>
-                                <i class="fa-solid fa-arrows-rotate"></i>
-                                Martingale and Betting Systems
-                            </h3>
-                            <i
-                                class="fa-solid fa-chevron-down accordion-icon"
-                            ></i>
-                        </div>
-                        <div class="accordion-body">
-                            <p>
-                                The Martingale system involves increasing your
-                                bet after each loss so that a single win
-                                recovers all previous losses plus a small
-                                profit.
-                            </p>
-                            <p>
-                                For a limbo game with multiplier m, the required
-                                bet after n consecutive losses is:
-                            </p>
-                            <div class="math-block">
-                                bet(n) = initial_bet x (m / (m - 1))^n
-                            </div>
-                            <p>
-                                While this seems promising, Martingale has
-                                critical flaws:
-                            </p>
-                            <ul>
-                                <li>
-                                    Bets grow exponentially -- after just 10
-                                    losses at 2x, your bet is 1,024x the
-                                    starting amount
-                                </li>
-                                <li>
-                                    Table limits or insufficient balance will
-                                    stop the progression
-                                </li>
-                                <li>
-                                    A long losing streak can wipe out your
-                                    entire bankroll
-                                </li>
-                                <li>
-                                    Even with infinite wealth, the house edge
-                                    ensures negative expected value
-                                </li>
-                            </ul>
-                            <p>
-                                No betting system can overcome a
-                                negative-expectation game. Systems just change
-                                the distribution of outcomes (frequent small
-                                wins vs. rare large losses) without changing the
-                                expected value.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-        <footer>
-            <div class="container">
-                <p>
-                    <i
-                        class="fa-solid fa-triangle-exclamation"
-                        style="color: var(--accent); margin-right: 6px"
-                    ></i>
-                    Built for <strong>educational purposes only</strong>.
-                    Gambling involves financial risk. Never gamble with money
-                    you cannot afford to lose. The house always has an edge.
-                </p>
-                <div class="footer-icons">
-                    <a
-                        href="https://github.com"
-                        target="_blank"
-                        rel="noopener"
-                        title="View on GitHub"
-                    >
-                        <i class="fa-brands fa-github"></i>
-                    </a>
-                    <a
-                        href="#"
-                        onclick="
-                            event.preventDefault();
-                            document
-                                .getElementById('input-section')
-                                .scrollIntoView({ behavior: 'smooth' });
-                        "
-                        title="Back to top"
-                    >
-                        <i class="fa-solid fa-arrow-up"></i>
-                    </a>
-                </div>
-                <p style="margin-top: 8px; font-size: 0.72rem">
-                    Limbo Calculator &middot; Mathematical analysis tool
-                </p>
-            </div>
-        </footer>
-        <script src="script.js"></script>
-    </body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Limbo Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Limbo Calculator</h1>
+        <p class="subtitle">Plan your streak strategy. Know your limits.</p>
+      </header>
+
+      <div class="inputs">
+        <div class="input-row">
+          <div class="field">
+            <label for="balance">Balance</label>
+            <div class="input-wrap"><span class="prefix">₿</span><input type="number" id="balance" value="0.1" /></div>
+          </div>
+          <div class="field">
+            <label for="bet">Base Bet</label>
+            <div class="input-wrap"><span class="prefix">₿</span><input type="number" id="bet" value="0.001" /></div>
+          </div>
+          <div class="field">
+            <label for="houseEdge">House Edge</label>
+            <div class="input-wrap"><input type="number" id="houseEdge" value="1" /><span class="suffix">%</span></div>
+          </div>
+          <div class="field">
+            <label for="payout">Payout Multiplier</label>
+            <div class="input-wrap"><input type="number" id="payout" value="2" /><span class="suffix">x</span></div>
+          </div>
+          <div class="field">
+            <label for="increase">Bet Increase After Loss</label>
+            <div class="input-wrap"><input type="number" id="increase" value="100" /><span class="suffix">%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="stat-row">
+          <div class="stat" id="maxLosses">
+            <span class="stat-label">Max Losses You Can Afford</span>
+            <span class="stat-value" id="maxLossesVal">-</span>
+          </div>
+          <div class="stat" id="finalBet">
+            <span class="stat-label">Bet After Max Streak</span>
+            <span class="stat-value" id="finalBetVal">-</span>
+          </div>
+          <div class="stat" id="totalCost">
+            <span class="stat-label">Total Cost of Streak</span>
+            <span class="stat-value" id="totalCostVal">-</span>
+          </div>
+          <div class="stat" id="netOnWin">
+            <span class="stat-label">Net Profit After Recovery</span>
+            <span class="stat-value" id="netOnWinVal">-</span>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat" id="winProb">
+            <span class="stat-label">Win Probability</span>
+            <span class="stat-value" id="winProbVal">-</span>
+          </div>
+          <div class="stat" id="lossProb">
+            <span class="stat-label">Loss Probability</span>
+            <span class="stat-value" id="lossProbVal">-</span>
+          </div>
+          <div class="stat" id="evPerBet">
+            <span class="stat-label">EV Per Bet</span>
+            <span class="stat-value" id="evPerBetVal">-</span>
+          </div>
+          <div class="stat" id="streakProb">
+            <span class="stat-label">P(Bust on Streak)</span>
+            <span class="stat-value" id="streakProbVal">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <h2>Streak Breakdown</h2>
+        <table id="breakdownTable">
+          <thead>
+            <tr>
+              <th>Loss #</th>
+              <th>Bet</th>
+              <th>Cumulative Loss</th>
+              <th>Net On Win</th>
+              <th>Feasible</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+
+      <footer>
+        <p>For educational purposes only. The house always wins long-term.</p>
+      </footer>
+    </div>
+    <script src="script.js"></script>
+  </body>
 </html>
