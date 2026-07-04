@@ -308,6 +308,17 @@ footer p { color: var(--text-muted); font-size: 0.78rem; }
   color: #fff;
 }
 
+.sim-bet-btn-ghost {
+  background: var(--surface-2);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.sim-bet-btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .sim-quick-row {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -374,11 +385,12 @@ footer p { color: var(--text-muted); font-size: 0.78rem; }
 /* Stats row */
 .sim-stats-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   border-top: 1px solid var(--border);
 }
 
-@media (max-width: 600px) { .sim-stats-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .sim-stats-row { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .sim-stats-row { grid-template-columns: repeat(2, 1fr); } }
 
 .sim-stat {
   padding: 16px;

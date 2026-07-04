@@ -22,12 +22,14 @@
     return sign + "\u20BF" + Math.abs(v).toFixed(8);
   }
 
-  function updateStats(wins, losses) {
+  function updateStats(wins, losses, maxWinStreak, maxLossStreak) {
     $("simTotalBets").textContent = wins + losses;
     $("simWins").textContent = wins;
     $("simLosses").textContent = losses;
     var total = wins + losses;
     $("simWinRate").textContent = total > 0 ? ((wins / total) * 100).toFixed(1) + "%" : "0%";
+    $("simWinStreak").textContent = maxWinStreak || 0;
+    $("simLossStreak").textContent = maxLossStreak || 0;
   }
 
   function runUntilBust() {
@@ -42,6 +44,8 @@
     var edge = parseFloat($("simEdge").value) || 1;
     var increasePct = parseFloat($("simIncrease").value) || 0;
     var increaseMult = 1 + increasePct / 100;
+    var stopLossStreak = parseInt($("simStopLoss").value) || 0;
+    var stopWinStreak = parseInt($("simStopWin").value) || 0;
 
     if (baseBet <= 0 || balance <= 0) return;
 
@@ -51,14 +55,17 @@
 
     var wins = 0;
     var losses = 0;
-    var streak = 0;
+    var lossStreak = 0;
+    var winStreak = 0;
+    var maxWinStreak = 0;
+    var maxLossStreak = 0;
     var currentBet = baseBet;
     var threshold = (1 - edge / 100) * (100 / target);
     var numEl = $("simResultNum");
     var labelEl = $("simResultLabel");
     var area = $("simResultArea");
+    var stopReason = "";
 
-    // Run bets in chunks for speed
     var batchSize = 50;
 
     function tick() {
@@ -74,23 +81,37 @@
         if (won) {
           balance += currentBet * target - currentBet;
           wins++;
-          streak = 0;
+          lossStreak = 0;
+          winStreak++;
+          if (winStreak > maxWinStreak) maxWinStreak = winStreak;
           currentBet = baseBet;
+          if (stopWinStreak > 0 && winStreak >= stopWinStreak) {
+            stopReason = "Win streak " + stopWinStreak + " hit";
+            running = false;
+            break;
+          }
         } else {
           balance -= currentBet;
           losses++;
-          streak++;
-          currentBet = baseBet * Math.pow(increaseMult, streak);
+          winStreak = 0;
+          lossStreak++;
+          if (lossStreak > maxLossStreak) maxLossStreak = lossStreak;
+          currentBet = baseBet * Math.pow(increaseMult, lossStreak);
+          if (stopLossStreak > 0 && lossStreak >= stopLossStreak) {
+            stopReason = "Loss streak " + stopLossStreak + " hit";
+            running = false;
+            break;
+          }
         }
       }
 
-      // Update display
       numEl.textContent = fmt(balance);
       labelEl.textContent = wins + losses + " bets placed";
       labelEl.className = "sim-result-label";
       area.className = "sim-result-area";
-      updateStats(wins, losses);
+      updateStats(wins, losses, maxWinStreak, maxLossStreak);
 
+      if (!running) { finish(); return; }
       timer = requestAnimationFrame(tick);
     }
 
@@ -103,7 +124,9 @@
       var total = wins + losses;
       numEl.textContent = fmt(Math.max(0, balance));
       area.className = "sim-result-area " + (balance > 0 ? "win" : "lose");
-      labelEl.textContent = total + " bets | " + wins + "W " + losses + "L";
+      var label = total + " bets | " + wins + "W " + losses + "L";
+      if (stopReason) label += " | " + stopReason;
+      labelEl.textContent = label;
       labelEl.className = "sim-result-label";
     }
 
@@ -118,6 +141,16 @@
   }
 
   $("simBetBtn").addEventListener("click", runUntilBust);
+
+  $("simResetBtn").addEventListener("click", function () {
+    stop();
+    $("simResultNum").textContent = "--";
+    $("simResultNum").className = "sim-result-number";
+    $("simResultLabel").textContent = "Set inputs and bet";
+    $("simResultLabel").className = "sim-result-label";
+    $("simResultArea").className = "sim-result-area";
+    updateStats(0, 0, 0, 0);
+  });
 
   document.querySelectorAll(".sim-quick").forEach(function (btn) {
     btn.addEventListener("click", function () {

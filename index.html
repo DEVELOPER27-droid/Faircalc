@@ -100,8 +100,17 @@
               <label>Bet Increase After Loss</label>
               <div class="input-wrap"><input type="number" id="simIncrease" value="100" /><span class="suffix">%</span></div>
             </div>
+            <div class="sim-field">
+              <label>Stop After X Loss Streak</label>
+              <div class="input-wrap"><input type="number" id="simStopLoss" value="0" /><span class="suffix">0=off</span></div>
+            </div>
+            <div class="sim-field">
+              <label>Stop After X Win Streak</label>
+              <div class="input-wrap"><input type="number" id="simStopWin" value="0" /><span class="suffix">0=off</span></div>
+            </div>
 
             <button class="sim-bet-btn" id="simBetBtn">BET UNTIL BUST</button>
+            <button class="sim-bet-btn sim-bet-btn-ghost" id="simResetBtn">RESET</button>
 
             <div class="sim-quick-row">
               <button class="sim-quick" data-mult="1.5">1.5x</button>
@@ -125,6 +134,8 @@
             <div class="sim-stat"><span class="sim-stat-label">Wins</span><span class="sim-stat-value green" id="simWins">0</span></div>
             <div class="sim-stat"><span class="sim-stat-label">Losses</span><span class="sim-stat-value red" id="simLosses">0</span></div>
             <div class="sim-stat"><span class="sim-stat-label">Win Rate</span><span class="sim-stat-value" id="simWinRate">0%</span></div>
+            <div class="sim-stat"><span class="sim-stat-label">Win Streak</span><span class="sim-stat-value green" id="simWinStreak">0</span></div>
+            <div class="sim-stat"><span class="sim-stat-label">Loss Streak</span><span class="sim-stat-value red" id="simLossStreak">0</span></div>
           </div>
         </div>
       </div>
