@@ -204,7 +204,7 @@
                                 step="1"
                             />
                             <label style="color: var(--text-muted)"
-                                >consecutive losses</label
+                                >consecutive losses (planning)</label
                             >
                         </div>
                         <div class="martingale-summary" id="martingaleSummary">
@@ -250,6 +250,197 @@
                             </thead>
                             <tbody id="martingaleTableBody"></tbody>
                         </table>
+                        <div
+                            style="
+                                margin-top: 18px;
+                                padding-top: 16px;
+                                border-top: 1px solid var(--glass-border);
+                            "
+                        >
+                            <div
+                                style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 10px;
+                                    margin-bottom: 10px;
+                                "
+                            >
+                                <i
+                                    class="fa-solid fa-play"
+                                    style="
+                                        color: var(--accent);
+                                        font-size: 0.9rem;
+                                    "
+                                ></i>
+                                <span
+                                    style="
+                                        font-size: 0.85rem;
+                                        font-weight: 600;
+                                        color: var(--text-secondary);
+                                        text-transform: uppercase;
+                                        letter-spacing: 0.04em;
+                                    "
+                                    >Live Progression Tracker</span
+                                >
+                            </div>
+                            <div
+                                style="
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 10px;
+                                    flex-wrap: wrap;
+                                    margin-bottom: 10px;
+                                "
+                            >
+                                <button
+                                    id="martingaleRecordLoss"
+                                    class="btn-record-loss"
+                                >
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                    Record Loss
+                                </button>
+                                <button
+                                    id="martingaleRecordWin"
+                                    class="btn-record-win"
+                                >
+                                    <i class="fa-solid fa-check"></i> Record Win
+                                </button>
+                                <button
+                                    id="martingaleResetStreak"
+                                    class="btn-reset-streak"
+                                >
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    Reset
+                                </button>
+                            </div>
+                            <div
+                                style="
+                                    display: grid;
+                                    grid-template-columns: repeat(
+                                        auto-fit,
+                                        minmax(130px, 1fr)
+                                    );
+                                    gap: 10px;
+                                "
+                            >
+                                <div
+                                    style="
+                                        background: rgba(0, 0, 0, 0.3);
+                                        border-radius: var(--radius-sm);
+                                        padding: 12px 14px;
+                                        border: 1px solid var(--glass-border);
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            font-size: 0.65rem;
+                                            text-transform: uppercase;
+                                            letter-spacing: 0.04em;
+                                            color: var(--text-muted);
+                                            font-weight: 600;
+                                        "
+                                        >Current Streak</span
+                                    >
+                                    <div
+                                        style="
+                                            font-size: 1.3rem;
+                                            font-weight: 700;
+                                            color: var(--red);
+                                        "
+                                        id="martingaleStreakCount"
+                                    >
+                                        0
+                                    </div>
+                                </div>
+                                <div
+                                    style="
+                                        background: rgba(0, 0, 0, 0.3);
+                                        border-radius: var(--radius-sm);
+                                        padding: 12px 14px;
+                                        border: 1px solid var(--glass-border);
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            font-size: 0.65rem;
+                                            text-transform: uppercase;
+                                            letter-spacing: 0.04em;
+                                            color: var(--text-muted);
+                                            font-weight: 600;
+                                        "
+                                        >Next Bet</span
+                                    >
+                                    <div
+                                        style="
+                                            font-size: 1.3rem;
+                                            font-weight: 700;
+                                            color: var(--accent);
+                                        "
+                                        id="martingaleNextBet"
+                                    >
+                                        $10.00
+                                    </div>
+                                </div>
+                                <div
+                                    style="
+                                        background: rgba(0, 0, 0, 0.3);
+                                        border-radius: var(--radius-sm);
+                                        padding: 12px 14px;
+                                        border: 1px solid var(--glass-border);
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            font-size: 0.65rem;
+                                            text-transform: uppercase;
+                                            letter-spacing: 0.04em;
+                                            color: var(--text-muted);
+                                            font-weight: 600;
+                                        "
+                                        >Total Wagered</span
+                                    >
+                                    <div
+                                        style="
+                                            font-size: 1.3rem;
+                                            font-weight: 700;
+                                            color: var(--text-primary);
+                                        "
+                                        id="martingaleTotalWagered"
+                                    >
+                                        $0.00
+                                    </div>
+                                </div>
+                                <div
+                                    style="
+                                        background: rgba(0, 0, 0, 0.3);
+                                        border-radius: var(--radius-sm);
+                                        padding: 12px 14px;
+                                        border: 1px solid var(--glass-border);
+                                    "
+                                >
+                                    <span
+                                        style="
+                                            font-size: 0.65rem;
+                                            text-transform: uppercase;
+                                            letter-spacing: 0.04em;
+                                            color: var(--text-muted);
+                                            font-weight: 600;
+                                        "
+                                        >Net on Win</span
+                                    >
+                                    <div
+                                        style="
+                                            font-size: 1.3rem;
+                                            font-weight: 700;
+                                            color: var(--green);
+                                        "
+                                        id="martingaleNetOnWinNext"
+                                    >
+                                        $0.00
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="card" id="growth-card">
                         <div
