@@ -3,104 +3,134 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Limbo Calculator</title>
+    <title>Limbo Calculator & Simulator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="container">
-      <header>
-        <h1>Limbo Calculator</h1>
-        <p class="subtitle">Plan your streak strategy. Know your limits.</p>
-      </header>
-
-      <div class="inputs">
-        <div class="input-row">
-          <div class="field">
-            <label for="balance">Balance</label>
-            <div class="input-wrap"><span class="prefix">₿</span><input type="number" id="balance" value="0.1" /></div>
-          </div>
-          <div class="field">
-            <label for="bet">Base Bet</label>
-            <div class="input-wrap"><span class="prefix">₿</span><input type="number" id="bet" value="0.001" /></div>
-          </div>
-          <div class="field">
-            <label for="houseEdge">House Edge</label>
-            <div class="input-wrap"><input type="number" id="houseEdge" value="1" /><span class="suffix">%</span></div>
-          </div>
-          <div class="field">
-            <label for="payout">Payout Multiplier</label>
-            <div class="input-wrap"><input type="number" id="payout" value="2" /><span class="suffix">x</span></div>
-          </div>
-          <div class="field">
-            <label for="increase">Bet Increase After Loss</label>
-            <div class="input-wrap"><input type="number" id="increase" value="100" /><span class="suffix">%</span></div>
-          </div>
+    <nav class="nav">
+      <div class="nav-inner">
+        <span class="nav-brand">LIMBO</span>
+        <div class="nav-tabs">
+          <button class="nav-tab active" data-tab="calculator">Calculator</button>
+          <button class="nav-tab" data-tab="simulator">Simulator</button>
         </div>
       </div>
+    </nav>
 
-      <div class="results">
-        <div class="stat-row">
-          <div class="stat" id="maxLosses">
-            <span class="stat-label">Max Losses You Can Afford</span>
-            <span class="stat-value" id="maxLossesVal">-</span>
-          </div>
-          <div class="stat" id="finalBet">
-            <span class="stat-label">Bet After Max Streak</span>
-            <span class="stat-value" id="finalBetVal">-</span>
-          </div>
-          <div class="stat" id="totalCost">
-            <span class="stat-label">Total Cost of Streak</span>
-            <span class="stat-value" id="totalCostVal">-</span>
-          </div>
-          <div class="stat" id="netOnWin">
-            <span class="stat-label">Net Profit After Recovery</span>
-            <span class="stat-value" id="netOnWinVal">-</span>
+    <!-- CALCULATOR TAB -->
+    <div class="tab-content active" id="tab-calculator">
+      <div class="container">
+        <div class="inputs">
+          <div class="input-row">
+            <div class="field">
+              <label for="balance">Balance</label>
+              <div class="input-wrap"><span class="prefix">&#x20BF;</span><input type="number" id="balance" value="0.1" /></div>
+            </div>
+            <div class="field">
+              <label for="bet">Base Bet</label>
+              <div class="input-wrap"><span class="prefix">&#x20BF;</span><input type="number" id="bet" value="0.001" /></div>
+            </div>
+            <div class="field">
+              <label for="houseEdge">House Edge</label>
+              <div class="input-wrap"><input type="number" id="houseEdge" value="1" /><span class="suffix">%</span></div>
+            </div>
+            <div class="field">
+              <label for="payout">Payout Multiplier</label>
+              <div class="input-wrap"><input type="number" id="payout" value="2" /><span class="suffix">x</span></div>
+            </div>
+            <div class="field">
+              <label for="increase">Bet Increase After Loss</label>
+              <div class="input-wrap"><input type="number" id="increase" value="100" /><span class="suffix">%</span></div>
+            </div>
           </div>
         </div>
 
-        <div class="stat-row">
-          <div class="stat" id="winProb">
-            <span class="stat-label">Win Probability</span>
-            <span class="stat-value" id="winProbVal">-</span>
+        <div class="results">
+          <div class="stat-row">
+            <div class="stat"><span class="stat-label">Max Losses You Can Afford</span><span class="stat-value" id="maxLossesVal">-</span></div>
+            <div class="stat"><span class="stat-label">Bet After Max Streak</span><span class="stat-value accent" id="finalBetVal">-</span></div>
+            <div class="stat"><span class="stat-label">Total Cost of Streak</span><span class="stat-value red" id="totalCostVal">-</span></div>
+            <div class="stat"><span class="stat-label">Net Profit After Recovery</span><span class="stat-value" id="netOnWinVal">-</span></div>
           </div>
-          <div class="stat" id="lossProb">
-            <span class="stat-label">Loss Probability</span>
-            <span class="stat-value" id="lossProbVal">-</span>
-          </div>
-          <div class="stat" id="evPerBet">
-            <span class="stat-label">EV Per Bet</span>
-            <span class="stat-value" id="evPerBetVal">-</span>
-          </div>
-          <div class="stat" id="streakProb">
-            <span class="stat-label">P(Bust on Streak)</span>
-            <span class="stat-value" id="streakProbVal">-</span>
+          <div class="stat-row">
+            <div class="stat"><span class="stat-label">Win Probability</span><span class="stat-value green" id="winProbVal">-</span></div>
+            <div class="stat"><span class="stat-label">Loss Probability</span><span class="stat-value red" id="lossProbVal">-</span></div>
+            <div class="stat"><span class="stat-label">EV Per Bet</span><span class="stat-value" id="evPerBetVal">-</span></div>
+            <div class="stat"><span class="stat-label">P(Bust on Streak)</span><span class="stat-value" id="streakProbVal">-</span></div>
           </div>
         </div>
-      </div>
 
-      <div class="breakdown">
-        <h2>Streak Breakdown</h2>
-        <table id="breakdownTable">
-          <thead>
-            <tr>
-              <th>Loss #</th>
-              <th>Bet</th>
-              <th>Cumulative Loss</th>
-              <th>Net On Win</th>
-              <th>Feasible</th>
-            </tr>
-          </thead>
-          <tbody id="breakdownBody"></tbody>
-        </table>
-      </div>
+        <div class="breakdown">
+          <h2>Streak Breakdown</h2>
+          <table>
+            <thead><tr><th>Loss #</th><th>Bet</th><th>Cumulative Loss</th><th>Net On Win</th><th>Feasible</th></tr></thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
 
-      <footer>
-        <p>For educational purposes only. The house always wins long-term.</p>
-      </footer>
+        <footer><p>For educational purposes only. The house always wins long-term.</p></footer>
+      </div>
     </div>
+
+    <!-- SIMULATOR TAB -->
+    <div class="tab-content" id="tab-simulator">
+      <div class="sim-layout">
+        <div class="sim-left">
+          <div class="sim-panel">
+            <div class="sim-field">
+              <label>Balance</label>
+              <div class="input-wrap"><span class="prefix">&#x20BF;</span><input type="number" id="simBalance" value="0.1" /></div>
+            </div>
+            <div class="sim-field">
+              <label>Bet Amount</label>
+              <div class="input-wrap"><span class="prefix">&#x20BF;</span><input type="number" id="simBet" value="0.001" /></div>
+            </div>
+            <div class="sim-field">
+              <label>Target Multiplier</label>
+              <div class="input-wrap"><input type="number" id="simTarget" value="2" /><span class="suffix">x</span></div>
+            </div>
+            <div class="sim-field">
+              <label>House Edge</label>
+              <div class="input-wrap"><input type="number" id="simEdge" value="1" /><span class="suffix">%</span></div>
+            </div>
+            <div class="sim-field">
+              <label>Bet Increase After Loss</label>
+              <div class="input-wrap"><input type="number" id="simIncrease" value="100" /><span class="suffix">%</span></div>
+            </div>
+
+            <button class="sim-bet-btn" id="simBetBtn">BET UNTIL BUST</button>
+
+            <div class="sim-quick-row">
+              <button class="sim-quick" data-mult="1.5">1.5x</button>
+              <button class="sim-quick" data-mult="2">2x</button>
+              <button class="sim-quick" data-mult="3">3x</button>
+              <button class="sim-quick" data-mult="5">5x</button>
+              <button class="sim-quick" data-mult="10">10x</button>
+              <button class="sim-quick" data-mult="100">100x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-right">
+          <div class="sim-result-area" id="simResultArea">
+            <div class="sim-result-number" id="simResultNum">--</div>
+            <div class="sim-result-label" id="simResultLabel">Set inputs and bet</div>
+          </div>
+
+          <div class="sim-stats-row">
+            <div class="sim-stat"><span class="sim-stat-label">Total Bets</span><span class="sim-stat-value" id="simTotalBets">0</span></div>
+            <div class="sim-stat"><span class="sim-stat-label">Wins</span><span class="sim-stat-value green" id="simWins">0</span></div>
+            <div class="sim-stat"><span class="sim-stat-label">Losses</span><span class="sim-stat-value red" id="simLosses">0</span></div>
+            <div class="sim-stat"><span class="sim-stat-label">Win Rate</span><span class="sim-stat-value" id="simWinRate">0%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="script.js"></script>
+    <script src="simulator.js"></script>
   </body>
 </html>
